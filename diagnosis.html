@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>豆診断 | 春道珈琲</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="container topbar__inner">
+        <a class="topbar__brand" href="index.html">春道珈琲</a>
+        <nav class="topbar__nav" aria-label="Primary">
+          <a class="topbar__link" href="index.html#company">会社紹介</a>
+          <a class="topbar__link" href="index.html#beans">豆の種類</a>
+          <a class="topbar__link" href="index.html#story">自社のストーリー</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="diagnosis-hero">
+        <div class="container diagnosis-hero__inner">
+          <h1 class="diagnosis-hero__title">今日のあなたに寄り添う豆を占います</h1>
+          <p class="diagnosis-hero__subtitle">3つの質問に答えるだけで、いまの気分にぴったりな焙煎をおすすめします。</p>
+        </div>
+      </section>
+
+      <section class="question-section">
+        <div class="container question-flow">
+          <div class="question-progress">
+            <span class="question-progress__label" id="question-step">STEP 1 / 3</span>
+            <div class="question-progress__bar">
+              <span class="question-progress__bar-fill" id="question-progress"></span>
+            </div>
+          </div>
+
+          <article class="question-panel" id="question-panel">
+            <h2 class="question-panel__title" id="question-title"></h2>
+            <p class="question-panel__desc" id="question-desc"></p>
+            <div class="choice-list" id="choice-list"></div>
+          </article>
+
+          <div class="question-nav">
+            <button class="question-nav__btn question-nav__btn--ghost" type="button" id="prev-btn">前に戻る</button>
+            <button class="hero__cta question-nav__btn" type="button" id="next-btn">次へ</button>
+          </div>
+
+          <p class="question-section__warning" hidden>選択肢を選んでください。</p>
+          <p class="question-section__note">※診断結果は目安です。スタッフによるカスタム焙煎の相談も承ります。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p class="footer__note">© 2025 占い珈琲</p>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        const questions = [
+          {
+            key: 'time',
+            title: 'Q1. どの時間に寄り添ってほしいですか？',
+            description: '今のあなたのリズムに合わせて、香りや余韻のバランスを整えます。',
+            options: [
+              { label: '朝いちばん。目覚めを整えたい', profile: 'light' },
+              { label: '昼下がり。集中を切らしたくない', profile: 'medium' },
+              { label: '夜。静かに自分を労わりたい', profile: 'dark' },
+            ],
+          },
+          {
+            key: 'taste',
+            title: 'Q2. 今はどんな味わいを求めていますか？',
+            description: '直感でお選びください。気分の揺らぎを豆が受け止めます。',
+            options: [
+              { label: 'みずみずしく爽やかな酸味', profile: 'light' },
+              { label: '甘みとコクの中心バランス', profile: 'medium' },
+              { label: 'ビターで深い余韻', profile: 'dark' },
+            ],
+          },
+          {
+            key: 'mood',
+            title: 'Q3. 今日のムードを一言で表すと？',
+            description: '選んだ感情に合わせて、焙煎レベルをチューニングします。',
+            options: [
+              { label: '新しいことにワクワク', profile: 'light' },
+              { label: '落ち着きを大切にしたい', profile: 'medium' },
+              { label: 'じっくり自分時間を味わいたい', profile: 'dark' },
+            ],
+          },
+        ];
+
+        const state = {
+          index: 0,
+          selections: new Map(),
+        };
+
+        const choiceList = document.getElementById('choice-list');
+        const titleEl = document.getElementById('question-title');
+        const descEl = document.getElementById('question-desc');
+        const stepEl = document.getElementById('question-step');
+        const progressEl = document.getElementById('question-progress');
+        const warningEl = document.querySelector('.question-section__warning');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const panel = document.getElementById('question-panel');
+
+        const goToResults = () => {
+          const payload = Object.fromEntries(state.selections.entries());
+          sessionStorage.setItem('harumichiDiagnosis', JSON.stringify(payload));
+          window.location.href = 'results.html';
+        };
+
+        const updateProgress = () => {
+          const total = questions.length;
+          const current = state.index + 1;
+          stepEl.textContent = `STEP ${current} / ${total}`;
+          progressEl.style.width = `${(current / total) * 100}%`;
+        };
+
+        const renderQuestion = ({ animate = false, direction = 'forward' } = {}) => {
+          const question = questions[state.index];
+          titleEl.textContent = question.title;
+          descEl.textContent = question.description;
+
+          choiceList.innerHTML = '';
+          question.options.forEach((option) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'choice-button';
+            button.textContent = option.label;
+            button.dataset.profile = option.profile;
+            button.dataset.key = question.key;
+
+            const selected = state.selections.get(question.key);
+            if (selected && selected.label === option.label) {
+              button.classList.add('choice-button--active');
+            }
+
+            button.addEventListener('click', () => {
+              state.selections.set(question.key, option);
+              renderQuestion();
+              warningEl.hidden = true;
+
+              // Auto-advance after a brief delay when not on last question
+              if (state.index < questions.length - 1) {
+                setTimeout(() => {
+                  state.index += 1;
+                  updateProgress();
+                  renderQuestion({ animate: true, direction: 'forward' });
+                }, 250);
+              }
+            });
+
+            choiceList.appendChild(button);
+          });
+
+          prevBtn.disabled = state.index === 0;
+          prevBtn.setAttribute('aria-disabled', String(prevBtn.disabled));
+
+          nextBtn.textContent = state.index === questions.length - 1 ? '診断結果を見る' : '次へ';
+
+          if (animate) {
+            panel.classList.remove('question-panel--animate-forward', 'question-panel--animate-back');
+            // Trigger reflow to restart animation
+            void panel.offsetWidth;
+            panel.classList.add(direction === 'back' ? 'question-panel--animate-back' : 'question-panel--animate-forward');
+          }
+        };
+
+        const ensureSelection = () => {
+          const currentKey = questions[state.index].key;
+          if (!state.selections.has(currentKey)) {
+            warningEl.hidden = false;
+            return false;
+          }
+          warningEl.hidden = true;
+          return true;
+        };
+
+        prevBtn.addEventListener('click', () => {
+          if (state.index === 0) return;
+          state.index -= 1;
+          updateProgress();
+          renderQuestion({ animate: true, direction: 'back' });
+        });
+
+        nextBtn.addEventListener('click', () => {
+          if (!ensureSelection()) {
+            return;
+          }
+
+          if (state.index === questions.length - 1) {
+            goToResults();
+          } else {
+            state.index += 1;
+            updateProgress();
+            renderQuestion({ animate: true, direction: 'forward' });
+          }
+        });
+
+        updateProgress();
+        renderQuestion();
+      })();
+    </script>
+  </body>
+</html>

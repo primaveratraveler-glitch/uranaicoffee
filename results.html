@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>診断結果 | 春道珈琲</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar" role="banner">
+      <div class="container topbar__inner">
+        <a class="topbar__brand" href="index.html">春道珈琲</a>
+        <nav class="topbar__nav" aria-label="Primary">
+          <a class="topbar__link" href="index.html#company">会社紹介</a>
+          <a class="topbar__link" href="index.html#beans">豆の種類</a>
+          <a class="topbar__link" href="index.html#story">自社のストーリー</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="results-hero">
+        <div class="container">
+          <h1 class="results-hero__title">あなたに寄り添う一杯はこれ</h1>
+          <p class="results-hero__subtitle">今日の気分に合わせたおすすめのコーヒーをご用意しました。診断結果を参考に、お好みの豆をお選びください。</p>
+        </div>
+      </section>
+
+      <section class="results-layout">
+        <div class="container">
+          <div class="results-summary" id="results-summary"></div>
+          <div class="results-grid" id="results-grid"></div>
+          <div class="results-testimonials" id="results-testimonials"></div>
+          <div class="results-actions">
+            <a class="hero__cta" href="diagnosis.html">もう一度診断する</a>
+            <a class="hero__cta" href="#" id="shop-link">オンラインストアを見る</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p class="footer__note">© 2025 占い珈琲</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const storageKey = 'harumichiDiagnosis';
+        const resultData = sessionStorage.getItem(storageKey);
+        const summaryEl = document.getElementById('results-summary');
+        const gridEl = document.getElementById('results-grid');
+        const testimonialsEl = document.getElementById('results-testimonials');
+        const shopLink = document.getElementById('shop-link');
+
+        const profiles = {
+          light: {
+            name: 'LIGHT / さわやかタイプ',
+            tagline: '軽やかな酸味と瑞々しい香りで、心も目覚める一杯。',
+            beans: ['エチオピア・イルガチェフェ', 'ケニアAA', 'グアテマラ・シティーロースト'],
+            brewing: ['ハンドドリップで香りを楽しむ', 'アイスコーヒーで爽快に'],
+            shopUrl: 'https://example.com/light-beans',
+            image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80',
+            testimonials: [
+              {
+                name: 'K様 / 30代 会社員',
+                comment: '朝の通勤前に飲むと、一日を軽やかにスタートできます。香りがとても華やか。',
+              },
+              {
+                name: 'M様 / 20代 学生',
+                comment: 'フルーティーな酸味が好きで、気分まで明るくなります。アイスにしても美味しい！',
+              },
+            ],
+          },
+          medium: {
+            name: 'MEDIUM / バランス重視タイプ',
+            tagline: '甘みとコクのちょうど良さが、日常の相棒にぴったり。',
+            beans: ['コロンビア・スプレモ', 'ブラジル・サントス', 'ハウスブレンド中煎り'],
+            brewing: ['フレンチプレスで丸みをプラス', 'ミルクと合わせてカフェオレに'],
+            shopUrl: 'https://example.com/medium-beans',
+            image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=80',
+            testimonials: [
+              {
+                name: 'Y様 / 40代 フリーランス',
+                comment: '仕事の合間に飲むと、ほどよい甘みが落ち着きをくれます。何杯でも飽きません。',
+              },
+              {
+                name: 'S様 / 30代 主婦',
+                comment: '家族みんなで楽しめる味。ミルクにも相性抜群でカフェオレ用に常備しています。',
+              },
+            ],
+          },
+          dark: {
+            name: 'DARK / じっくり味わうタイプ',
+            tagline: 'しっかりした苦味と香ばしさで、贅沢なひとときを。',
+            beans: ['マンデリン・ビンタンリマ', '深煎りモカブレンド', 'フレンチロースト'],
+            brewing: ['エスプレッソで濃厚に', '水出しコーヒーでまろやかに'],
+            shopUrl: 'https://example.com/dark-beans',
+            image: 'https://images.unsplash.com/photo-1459257868276-5e65389e2722?auto=format&fit=crop&w=900&q=80',
+            testimonials: [
+              {
+                name: 'H様 / 50代 クリエイター',
+                comment: '深いコクで仕事終わりに癒されています。ビターチョコとの相性が最高です。',
+              },
+              {
+                name: 'A様 / 30代 バリスタ',
+                comment: 'エスプレッソにしても味がぶれず、ミルクと合わせても芯のある味わいが残ります。',
+              },
+            ],
+          },
+        };
+
+        const renderEmpty = () => {
+          summaryEl.innerHTML = '<p>診断結果が見つかりませんでした。もう一度診断をお願いします。</p>';
+          gridEl.innerHTML = '';
+          shopLink.href = 'diagnosis.html';
+          shopLink.textContent = '診断ページへ戻る';
+        };
+
+        if (!resultData) {
+          renderEmpty();
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(resultData);
+        } catch (error) {
+          console.error('Failed to parse diagnosis data', error);
+          renderEmpty();
+          return;
+        }
+
+        const answers = Object.values(parsed);
+        if (!answers.length) {
+          renderEmpty();
+          return;
+        }
+
+        const counts = { light: 0, medium: 0, dark: 0 };
+        answers.forEach(({ profile }) => {
+          if (profile && counts[profile] !== undefined) {
+            counts[profile] += 1;
+          }
+        });
+
+        const dominantProfile = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+        const profileInfo = profiles[dominantProfile] ?? profiles.medium;
+
+        summaryEl.innerHTML = `
+          <h2>${profileInfo.name}</h2>
+          <p>${profileInfo.tagline}</p>
+          <p>あなたの回答：${answers
+            .map((ans) => `<span class="results-answer">${ans.label}</span>`)
+            .join(' / ')}</p>
+        `;
+
+        const mediaImage = profileInfo.image
+          ? `<img src="${profileInfo.image}" alt="おすすめ豆のイメージ" loading="lazy" />`
+          : '<div class="result-card__placeholder">お好みの豆のビジュアルをここに</div>';
+
+        gridEl.innerHTML = `
+          <article class="result-card result-card--feature">
+            <div class="result-card__image">${mediaImage}</div>
+            <p class="result-card__tagline">${profileInfo.tagline}</p>
+          </article>
+          <article class="result-card">
+            <h3 class="result-card__title">おすすめ豆</h3>
+            <p class="result-card__tagline">${profileInfo.tagline}</p>
+            <ul class="result-card__list">
+              ${profileInfo.beans.map((bean) => `<li>${bean}</li>`).join('')}
+            </ul>
+          </article>
+          <article class="result-card">
+            <h3 class="result-card__title">美味しい楽しみ方</h3>
+            <ul class="result-card__list">
+              ${profileInfo.brewing.map((tip) => `<li>${tip}</li>`).join('')}
+            </ul>
+          </article>
+        `;
+
+        testimonialsEl.innerHTML = profileInfo.testimonials
+          ?.map(
+            (item) => `
+              <article class="testimonial-card">
+                <p class="testimonial-card__comment">“${item.comment}”</p>
+                <p class="testimonial-card__name">${item.name}</p>
+              </article>
+            `,
+          )
+          .join('') ?? '';
+
+        shopLink.href = profileInfo.shopUrl;
+        shopLink.target = '_blank';
+        shopLink.rel = 'noopener';
+      })();
+    </script>
+  </body>
+</html>
